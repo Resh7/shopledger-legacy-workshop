@@ -24,3 +24,10 @@ test('CURRENT BEHAVIOUR: missing explicit rate ignores HSN', () => {
 test('empty order without coupon yields zero figures', () => {
   assert.deepEqual(figures(order([])), [0, 0, 0, 0]);
 });
+
+test('regression: order 1002 invoice reconciles with billed GST and total', () => {
+  const o = mixed();
+  assert.deepEqual(figures(o), [1020, 102, 45.9, 963.9]);
+  assert.deepEqual(invoice.computeInvoiceFigures(o).rows.map(r => [r.gstPercent, r.lineTax]), [[5, 28.8], [5, 17.1]]);
+  assert.doesNotMatch(invoice.render(o), /Accountant Reconciliation Notice/);
+});
