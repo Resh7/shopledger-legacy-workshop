@@ -1,0 +1,14 @@
+digraph ShopLedger {
+ graph [rankdir=TB,bgcolor="white",pad=.35,nodesep=.22,ranksep=.55,label="ShopLedger | Architecture & order placement",labelloc=t,fontsize=24,fontname="DejaVu Sans"];
+ node [shape=box,style="rounded,filled",fillcolor="#eef4f8",color="#74889a",fontname="DejaVu Sans",fontsize=12]; edge [color="#64748b",fontname="DejaVu Sans",fontsize=10];
+ ui [label="public/index.html + js/app.js + css/style.css\nPOS | Order History | Khata | GST Audit",fillcolor="#dbeafe"];
+ server [label="server.js\nExpress + body-parser",fillcolor="#dbeafe"];
+ ui -> server [label="HTTP"];
+ subgraph cluster_routes {label="routes/"; color="#c4b5fd"; products [label="products.js"]; orders [label="orders.js",fillcolor="#fef3c7"]; customers [label="customers.js"]; reports [label="reports.js"]; }
+ server -> {products orders customers reports};
+ subgraph cluster_lib {label="lib/"; color="#86efac"; inventory [label="inventory.js"]; coupons [label="coupons.js"]; pricing [label="pricing.js"]; tax [label="tax.js"]; orderlib [label="orders.js"]; ledger [label="ledger.js"]; dates [label="dates.js"]; invoice [label="invoice.js"]; reportlib [label="reports.js"]; store [label="store.js"]; }
+ orders -> inventory [label="1. check / 4. reserve",color="#b45309",penwidth=2]; orders -> coupons [label="2. validate",color="#b45309",penwidth=2]; orders -> pricing [label="3. totals",color="#b45309",penwidth=2]; orders -> ledger [label="Khata charge"]; orders -> orderlib [label="5. add",color="#b45309",penwidth=2]; orders -> store [label="read / 6. save",color="#b45309",penwidth=2];
+ products -> {inventory coupons tax store}; customers -> {ledger store}; reports -> {reportlib pricing coupons store}; server -> {invoice orderlib store}; pricing -> {tax coupons}; orderlib -> {dates inventory ledger}; ledger -> dates; reportlib -> {inventory ledger invoice};
+ config [label="config.js",fillcolor="#dcfce7"]; {server inventory tax coupons invoice reports} -> config [style=dashed];
+ db [label="data/db.json",shape=cylinder,fillcolor="#fef3c7"]; store -> db [label="read/write",dir=both];
+}
